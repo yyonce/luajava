@@ -19,7 +19,8 @@ package yyonce.luajava.core;
 /**
  * Lua function.
  */
-public final class LuaFunction<T> extends LuaObjectImpl implements LuaObject {
+public final class LuaFunction<T> extends LuaObjectImpl
+    implements LuaObject, LuaJavaFunction<T> {
   LuaFunction(Lua lua, int idx) {
     super(lua, idx);
   }

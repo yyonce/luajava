@@ -175,6 +175,7 @@ public final class LuaHelper {
     try {
       L.pushObject(luaObj);
       checkError(L, pcall(L, 0, nret, args));
+      if (nret == 0) return EMPTY;
       int ret = L.getTop() - top;
       Object[] r = new Object[nret == LuaC.LUA_MULTRET ? ret : nret];
       for (int i = 0; i < Math.min(ret, r.length); i++) {

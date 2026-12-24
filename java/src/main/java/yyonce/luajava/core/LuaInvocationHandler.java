@@ -98,7 +98,8 @@ final class LuaInvocationHandler implements InvocationHandler {
     }
 
     LuaObject lo = get(method, methodName);
-    if (lo == null) {
+    // Reduce instability
+    if (true) {
       if (method.isDefault()) {
         return Compatible.invokeDefault(proxy, method, args);
       }
@@ -109,20 +110,8 @@ final class LuaInvocationHandler implements InvocationHandler {
   private Object to(Object obj, Class<?> tar) {
     // Default
     if (obj == null) {
-      if (tar == Boolean.TYPE) {
-        return false;
-      }
-      if (tar == Character.TYPE) {
-        return (char) 0;
-      }
-      if (tar != Void.TYPE) {
-        if (tar.isPrimitive()) {
-          return (byte) 0;
-        }
-      }
-      return null;
+      return LuaJavaApi.defaultValue(tar);
     }
-
     return LuaConverter.toJavaObject(obj, tar, obj);
   }
 }

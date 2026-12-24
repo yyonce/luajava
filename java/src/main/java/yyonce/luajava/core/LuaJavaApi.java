@@ -270,6 +270,21 @@ public final class LuaJavaApi {
     return c;
   }
 
+  static Object defaultValue(Class<?> c) {
+    if (c.isPrimitive()) {
+      if (c == Void.TYPE) return null;
+      if (c == Boolean.TYPE) return false;
+      if (c == Byte.TYPE) return (byte) 0;
+      if (c == Short.TYPE) return (short) 0;
+      if (c == Integer.TYPE) return 0;
+      if (c == Long.TYPE) return 0L;
+      if (c == Float.TYPE) return 0F;
+      if (c == Double.TYPE) return 0D;
+      if (c == Character.TYPE) return (char) 0;
+    }
+    return null;
+  }
+
   static <K, V> Map<K, V> lru(int max) {
     return new java.util.LinkedHashMap<K, V>(0, .75F, true) {
       @Override
