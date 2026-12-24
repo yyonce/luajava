@@ -98,11 +98,12 @@ final class LuaInvocationHandler implements InvocationHandler {
     }
 
     LuaObject lo = get(method, methodName);
-    // Reduce instability
-    if (true) {
-      if (method.isDefault()) {
-        return Compatible.invokeDefault(proxy, method, args);
-      }
+
+    // Name-only Lua lookup cannot distinguish overloads, so a later-added
+    // same-named default method could invoke the wrong Lua function; use Java
+    // dispatch for default methods to reduce uncertainty.
+    if (method.isDefault()) {
+      return Compatible.invokeDefault(proxy, method, args);
     }
     return to(lo != null ? lo.call(args) : null, returnType);
   }
