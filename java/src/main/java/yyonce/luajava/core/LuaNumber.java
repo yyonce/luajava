@@ -18,96 +18,56 @@ package yyonce.luajava.core;
 
 /**
  * Lua value wrapper class.
+ *
+ * @see LuaInteger
+ * @see LuaFloat
  */
-public final class LuaNumber extends Number implements LuaValue {
+public abstract class LuaNumber extends Number implements LuaValue {
   private static final long serialVersionUID = 1L;
 
-  private final double number;
-  private final long integer;
-  private final boolean isInteger;
+  LuaNumber() {}
 
-  private LuaNumber(double n, long i, boolean iorn) {
-    number = n;
-    integer = i;
-    isInteger = iorn;
-  }
+  abstract void push(Lua L);
 
   @Override
-  public int type() {
+  public final int type() {
     return LuaC.LUA_TNUMBER;
   }
 
-  @Override
-  public int intValue() {
-    return isInteger ? (int) integer : (int) number;
+  public final boolean isInteger() {
+    return this instanceof LuaInteger;
   }
 
-  @Override
-  public long longValue() {
-    return isInteger ? integer : (long) number;
+  public final boolean canInteger() {
+    if (this instanceof LuaInteger) return true;
+    double d = doubleValue();
+    return Double.isFinite(d)
+        && d >= (double) Long.MIN_VALUE
+        && d < (double) Long.MAX_VALUE
+        && d == (double) (long) d;
   }
 
-  @Override
-  public float floatValue() {
-    return isInteger ? (float) integer : (float) number;
+  public final LuaInteger toInteger() {
+    return this instanceof LuaInteger
+        ? (LuaInteger) this
+        : (LuaInteger) valueOf((long) doubleValue());
   }
 
-  @Override
-  public double doubleValue() {
-    return isInteger ? (double) integer : number;
+  public final LuaFloat toFloat() {
+    return this instanceof LuaFloat
+        ? (LuaFloat) this
+        : (LuaFloat) valueOf((double) longValue());
   }
 
-  @Override
-  public boolean equals(Object o) {
-    if (o instanceof LuaNumber) {
-      LuaNumber n = (LuaNumber) o;
-      if (isInteger && n.isInteger) {
-        return integer == n.integer;
-      }
-      if (!isInteger && !n.isInteger) {
-        return number == n.number;
-      }
-      if (isInteger && !n.isInteger) {
-        return integer == n.number;
-      }
-      if (!isInteger && n.isInteger) {
-        return number == n.integer;
-      }
-    }
-    return false;
+  public static LuaNumber valueOf(long n) {
+    return new LuaInteger(n);
   }
 
-  @Override
-  public int hashCode() {
-    return isInteger ? Long.hashCode(integer) : Double.hashCode(number);
+  public static LuaNumber valueOf(double n) {
+    return new LuaFloat(n);
   }
 
-  @Override
-  public String toString() {
-    return isInteger ? String.valueOf(integer) : String.valueOf(number);
-  }
-
-  public boolean isInteger() {
-    return isInteger;
-  }
-
-  final void push(Lua L) {
-    if (isInteger) {
-      L.pushInteger(integer);
-      return;
-    }
-    L.pushNumber(number);
-  }
-
-  public static LuaNumber valueOf(double number) {
-    return new LuaNumber(number, 0, false);
-  }
-
-  public static LuaNumber valueOf(long integer) {
-    return new LuaNumber(0, integer, true);
-  }
-
-  static final LuaNumber valueOf(Lua L, int idx) {
+  static LuaNumber valueOf(Lua L, int idx) {
     return L.isInteger(idx)
         ? valueOf(L.toInteger(idx))
         : valueOf(L.toNumber(idx));
